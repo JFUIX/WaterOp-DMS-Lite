@@ -1,0 +1,18 @@
+{
+  "name": "waterop-dms-lite",
+  "main": "worker/cloudflare.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_names": false,
+  "minify": false,
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "waterop-dms-lite-db",
+      "database_id": "aa66fe25-ee79-4acc-a7ce-3a742333f354",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}

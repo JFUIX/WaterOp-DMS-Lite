@@ -20,3 +20,14 @@ The local preview uses a disposable SQLite fixture and mock identity. It is not 
 This fresh repository is intentionally unbound from the original live project and database. Configure a new project ID in `.openai/hosting.json`, a separate DB binding and a verified identity gateway before deploying. Never expose the core worker directly where public requests can supply trusted identity headers. Preserve all database migrations and keep credentials, backups and customer records outside GitHub.
 
 The verification workflow runs the automated tests and validates the build. Optional scheduled health monitoring uses the `WATEROP_PUBLIC_URL` repository variable. See the [operations runbook](docs/OPERATIONS.md).
+
+### Cloudflare Workers (isolated deployment)
+
+Run `npm test && node scripts/test-cloudflare.mjs` before deploying. Apply migrations to the dedicated D1 database and deploy:
+
+```sh
+npx wrangler d1 migrations apply waterop-dms-lite-db --remote
+npx wrangler deploy --config wrangler.jsonc
+```
+
+Configure Google OAuth web client credentials and an independent session secret in Worker runtime settings, not in GitHub. Use the exact HTTPS callback URL ending in `/oauth/callback`. Enable `MIGRATION_READY=1` only after the isolated database is initialized and Google configuration is verified. This fresh deployment does not copy existing tenant records.
