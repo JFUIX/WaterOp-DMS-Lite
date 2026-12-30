@@ -2,6 +2,12 @@
 
 Owner-operated, multi-tenant water distribution and refill shop SaaS — Lite edition. Daily operations, deliveries, shop refills, customer accounts, worker settlement, inventory, accounts and reports.
 
+## Lite edition
+
+Use Lite for a daily overview of deliveries, refills and balances. Open individual records for more detail.
+
+For a local walkthrough, use a sample customer and record one delivery. Compare the outstanding balance and bottle count with the customer ledger before recording a payment. Keep this exercise on the disposable local database.
+
 ## Development and verification
 
 Use Node.js 24 and run:
