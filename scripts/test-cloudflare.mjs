@@ -46,4 +46,7 @@ const callback=await finishFlow(makeCallback(state),env,async(url,options)=>{
 assert.equal(exchange,true);assert.equal(callback.status,303);assert.equal(callback.headers.get('location'),'/admin');assert.equal(callback.headers.getSetCookie().length,2);
 const landing=await (await app.fetch(new Request('https://example.workers.dev/'),env)).text();
 assert.ok(landing.includes('/login?return_to=/'));assert.ok(!landing.includes('/signin-with-chatgpt'));
+assert.ok(landing.includes('/privacy'));
+const privacy=await app.fetch(new Request('https://example.workers.dev/privacy'),env);assert.equal(privacy.status,200);assert.ok((await privacy.text()).includes('Google sign-in'));
+console.log('PASS: public privacy notice and landing link');
 console.log('PASS: Google signature, audience, expiration, verified email, nonce, PKCE, CSRF state, legacy identity binding, duplicate and non-authoritative legacy denial, signed session, spoofed admin denial and cutover lock');

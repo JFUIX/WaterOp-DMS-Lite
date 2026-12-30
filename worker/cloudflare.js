@@ -84,8 +84,10 @@ function adaptRequest(request,user){
  if(user){h.set('oai-authenticated-user-id',user.id);h.set('oai-authenticated-user-email',user.email)}
  return new Request(request,{headers:h});
 }
+const privacyPage=()=>new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WaterOp DMS Privacy Notice</title><meta name="robots" content="index,follow"><style>body{font:16px/1.65 system-ui,sans-serif;background:#f4f8fb;color:#14283d;margin:0}main{max-width:720px;margin:auto;padding:3rem 1.25rem}h1,h2{line-height:1.25}a{color:#075dbe}</style></head><body><main><a href="/">WaterOp DMS</a><h1>Privacy notice</h1><p>WaterOp DMS and WaterOp DMS Lite help water distribution businesses maintain their own operational records.</p><h2>Google sign-in</h2><p>We request basic OpenID Connect identity information (your Google account identifier and email address) to authenticate your account, identify your workspace, and protect access. The service does not request access to your Google Drive, Gmail, contacts, or other Google content. A signed secure session cookie keeps you signed in.</p><h2>Business records</h2><p>Records you enter, including customer details, deliveries, bottle balances, workers, payments and expenses, are stored in your business workspace. Tenant access is separated. Authorized platform support administrators may access records for subscription management, troubleshooting and support. Access and operational activity may be logged.</p><h2>Service providers and control</h2><p>Cloudflare hosts the application and database; Google provides authentication. We use the identity information to operate the service. You can sign out at any time and request assistance with access, export, correction, or removal of your account and records using the support contact displayed on the Google sign-in consent screen. Business records and audit records may need to remain available for legitimate operational, security, or recordkeeping needs.</p></main></body></html>`,{status:200,headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"}});
 export default {async fetch(request,env){
  const u=new URL(request.url);
+ if(u.pathname==='/privacy'&&request.method==='GET')return privacyPage();
  if(u.pathname==='/signin-with-chatgpt'||u.pathname==='/login'||u.pathname==='/oauth/callback'){
   if(request.method!=='GET')return result('Method not allowed.',405);
   if(!configured(env))return result('Secure sign-in is not configured.',503);
@@ -100,6 +102,6 @@ export default {async fetch(request,env){
  const user=await verifySession(readCookie(request,sessionName),env);
  const resp=await core.fetch(adaptRequest(request,user),env);
  if(!resp.headers.get('Content-Type')?.includes('text/html')||request.method==='HEAD')return resp;
- const body=(await resp.text()).replaceAll('/signin-with-chatgpt','/login').replaceAll('/signout-with-chatgpt','/logout').replaceAll('Sign in with ChatGPT','Sign in with Google');
+ const body=(await resp.text()).replaceAll('/signin-with-chatgpt','/login').replaceAll('/signout-with-chatgpt','/logout').replaceAll('Sign in with ChatGPT','Sign in with Google').replace('Practice with sample data. No changes to your business.</p>','Practice with sample data. No changes to your business.</p><p class="sub"><a href="/privacy">Privacy notice</a></p>').replace('Sign in with Google to access your business or try the demo.</p>','Sign in with Google to access your business or try the demo.</p><p class="sub"><a href="/privacy">Privacy notice</a></p>');
  return new Response(body,{status:resp.status,headers:resp.headers});
 }};
